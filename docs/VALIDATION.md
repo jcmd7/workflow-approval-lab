@@ -35,3 +35,7 @@ On 2026-11-29, the strict TypeScript build, 7 Node domain checks and all 22 Chro
 ## Process-level server acceptance
 
 `npm run test:server` adds eight tests using separate Node processes, real loopback HTTP and independent SQLite files. They cover racing API workers, committed provider writes with a dropped connection, actual process exit after the fence, restart/replay/discovery, stale/scope/input denial, wrong/ambiguous receipts and durable event inspection. `npm run demo:server` reproduces the uncertain-outcome recovery in one command. These tests make no production-authentication claim.
+
+## Bounded support workflow acceptance
+
+The root workflow adds 18 browser cases (nine scenarios on desktop/mobile), bringing browser acceptance to 40 cases alongside eight Node and eight server cases. The additional Node case checks actual policy selection and proposal routing/priority. See [ORCHESTRATION.md](ORCHESTRATION.md) for execution, persistence, concurrency and migration coverage. Counters and outcomes in the demo read actual local records; no benchmark or business impact is inferred.

@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 
 async function ready(page) {
-  await page.goto("/");
+  await page.goto("/approval-lab.html");
   await expect(page.locator("#approve")).toBeEnabled();
   await expect(page.locator("#fatal-error")).toBeHidden();
 }

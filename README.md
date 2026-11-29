@@ -1,54 +1,56 @@
-# Workflow Approval Lab
+# Workflow Orchestration Showcase
 
 [![Checks](https://github.com/jcmd7/workflow-approval-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/jcmd7/workflow-approval-lab/actions/workflows/ci.yml)
-**[Try the browser demo](https://workflow-approval-lab.vercel.app/)** · [Run the server companion](docs/SERVER-COMPANION.md)
+**[Run the live workflow](https://workflow-approval-lab.vercel.app/)** · [Technical action lab](https://workflow-approval-lab.vercel.app/approval-lab.html) · [Server companion](docs/SERVER-COMPANION.md)
 
-A workflow lab for a practical failure: a provider creates a ticket, but its response never arrives. Inspect how an exact approval, a durable execution record, and receipt discovery prevent a blind retry.
+Follow a support request through policy lookup, proposed ticket preparation, human review, execution, receipt verification and a recorded outcome. Select any step in the execution map to inspect its actual input, output and reason for waiting or stopping.
 
-![An approved run with one provider create](docs/screenshots/approved-run.png)
+![A completed support workflow with inspectable steps and verified output](docs/screenshots/orchestration.png)
 
-## Try it
+## Try it in a minute
 
-1. Choose **Clean approved run**. Approve, execute, then replay; the create count stays at one.
-2. Choose **Timeout after a provider write**. Execute, refresh, and discover the existing outcome.
-3. Try a changed proposal, paused capability, wrong workspace, or mismatched receipt.
+1. Start **Cedar Studio · teammate access**. Inspect the request, policy and proposed ticket.
+2. Approve, create the ticket, verify its receipt and record the outcome. All seven steps complete.
+3. Start another run with **Response lost after ticket creation**. Execution becomes uncertain and dependent steps pause.
+4. Refresh, then **Discover existing outcome**. The workflow continues with one provider create.
+5. Try rejecting a proposal or selecting the billing request to see different routing and priority.
 
-The hosted demo uses real IndexedDB transactions and a synthetic provider. The **local server companion** uses SQLite and HTTP across separate processes. Both use fictional records and simulated operator identity.
+Business records and the ticket provider are fictional. The browser executes real local transformations and IndexedDB transactions. No provider account, key, paid API or external business action is required.
 
 ## Engineering demonstrated
 
-- Exact, version-bound approval snapshots and runtime payload checks.
-- A committed execution fence before provider access; competing API processes share one SQLite claim.
-- Explicit uncertain outcomes, deep receipt comparison, and discovery without another create.
-- Actual process exit/restart and dropped-connection acceptance tests.
+- Persisted step states, dependencies, inputs/outputs, timeline and local run history.
+- Human approval bound to an exact version and payload; rejection blocks downstream work.
+- A committed operation fence before provider access, with uncertain outcomes and receipt discovery.
+- Cross-tab transition serialization, refresh continuation and schema migration preserving existing records.
+- A separate local **SQLite/HTTP server companion** proving ticket-action recovery across real processes.
 
-**Stack:** TypeScript, JavaScript, Node.js, SQLite, HTTP, IndexedDB and Playwright. No provider account, key, or paid API is required.
+**Stack:** TypeScript, JavaScript, IndexedDB, Web Locks, Node.js, SQLite, HTTP and Playwright. The hosted root is a bounded sequential workflow, not a general-purpose orchestration engine.
 
 ## Run and verify
 
-Use `.nvmrc` (Node 22.18+); Python 3 serves the browser demo.
+Use `.nvmrc` (Node 22.18+) and Python 3:
 
 ```sh
 npm ci
-npm run demo:server    # temporary local databases; demonstrates recovery after API restart
 npm test
-npm run test:server   # real child processes, HTTP and SQLite
+npm run test:server
 npx playwright install chromium
 npm run test:browser
 npm run build
 python -m http.server 8090 --bind 127.0.0.1 --directory web
+# Optional real HTTP/SQLite ticket-action demonstration:
+npm run demo:server
 ```
 
-The server companion binds to `127.0.0.1` and is excluded from the static deployment. See its [API, write ordering and reproduction guide](docs/SERVER-COMPANION.md).
+Browser acceptance covers completion, dependency gates, rejection, stale proposals, mismatched receipts, lost-response recovery, two-tab execution, interrupted UI continuation and database migration on desktop/mobile. Server tests retain real process-exit and dropped-connection scenarios.
 
 ## Decisions and scope
 
-A permanent operation fence trades automatic retry for deliberate recovery. Success is terminal, and old approvals cannot silently authorize a changed proposal. These choices are explained in the [decision record](docs/DECISIONS.md).
+The graph reads persisted execution state; it does not animate an illustrative process. Human review and uncertain outcomes deliberately pause work. Local history shows actual runs in this browser, without fabricated business metrics.
 
-The lab has simulated identity and no production authentication. It does not claim secure tenant isolation, real-provider acceptance or general exactly-once delivery. Operation identity includes the proposal/version; it is not semantic deduplication of every similar business request.
+Identity and provider access are simulated. Browser storage can be modified or evicted; Web Locks support is required. There is no production authentication, secure tenant isolation, real-provider acceptance or general exactly-once guarantee. The loopback-only server companion demonstrates one ticket action's recovery and is excluded from the static deployment; it does not run the browser's multi-step workflow.
 
-Maintained by JD Levine. Implementation, tests and documentation were developed with Codex assistance. The public lab is independent of the private original application; no private source or operating data is included.
+Maintained by JD Levine, with Codex assistance. This public implementation is independent of the private original. No private source or operating data is included.
 
-[Engineering notes](docs/ENGINEERING.md) · [Validation scope](docs/VALIDATION.md) · [Security guidance](SECURITY.md) · [Dated security review](docs/SECURITY-REVIEW.md)
-
-Copyright is retained under the [portfolio evaluation terms](LICENSE). Local evaluation is permitted; broad reuse is not granted.
+[Workflow architecture](docs/ORCHESTRATION.md) · [Engineering](docs/ENGINEERING.md) · [Decisions](docs/DECISIONS.md) · [Validation](docs/VALIDATION.md) · [Security](SECURITY.md) · [Portfolio evaluation terms](LICENSE)

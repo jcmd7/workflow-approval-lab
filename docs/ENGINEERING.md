@@ -35,3 +35,7 @@ No trusted clock, signed grant, permission expiry, real cancellation or provider
 ## Server companion
 
 The separate [SQLite/HTTP companion](SERVER-COMPANION.md) uses the public domain contracts across real loopback services and separate SQLite databases. It is runnable from source and acceptance-tested across process exit/restart. The hosted UI remains the browser implementation. Neither implementation supplies production authentication.
+
+## Product workflow layer (2026-11-29)
+
+The root now runs a bounded support follow-up. The original action UI remains at `/approval-lab.html`; existing action and server contracts are unchanged. `src/orchestration.ts` adds persisted runs, actual policy lookup and proposal preparation, approval/rejection, dependency gates, receipt verification and recorded output. `src/showcase.ts` renders the graph and inspector from these records. [Orchestration architecture](ORCHESTRATION.md) documents transactions, crash windows, Web Locks, schema migration, acceptance cases and boundaries.

@@ -767,3 +767,5 @@ footer > span:first-child {
     font-size: 9px;
   }
 }
+
+.showcase-return { max-width: 1200px; margin: 20px auto; padding: 0 24px; font-size: .8rem; }

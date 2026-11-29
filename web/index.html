@@ -3,272 +3,182 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Workflow Approval Lab</title>
     <meta
       name="description"
-      content="Explore a synthetic approval, execution and recovery workflow with durable local transactions and a simulated provider."
+      content="Follow a fictional support request through context gathering, a proposed ticket, human review, execution, verification, and recovery."
     />
-    <meta
-      http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'"
-    />
-    <link rel="stylesheet" href="styles.css" />
-    <link
-      rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231c2240'/%3E%3Cpath d='M17 32l10 10 20-22' fill='none' stroke='%23b8a7ff' stroke-width='6'/%3E%3C/svg%3E"
-    />
-    <script type="module" src="lib/app.js"></script>
+    <title>Workflow Orchestration Showcase · JD Levine</title>
+    <link rel="stylesheet" href="/workflow.css" />
+    <script type="module" src="/lib/showcase.js"></script>
   </head>
   <body>
-    <a class="skip" href="#lab">Skip to the lab</a>
-    <header>
-      <a class="brand" href="#"
-        ><span aria-hidden="true">✓</span> workflow<span class="brand-os"
-          >lab</span
-        ></a
-      ><span class="lab-label">APPROVAL LAB / 01</span>
-      <div class="local-badge"><i></i> LOCAL SANDBOX</div>
+    <header class="top">
+      <a class="brand" href="/">⌘ <span>WORKFLOW ORCHESTRATION</span></a>
+      <nav aria-label="Project links">
+        <a href="/approval-lab.html">Technical lab →</a
+        ><a href="https://github.com/jcmd7/workflow-approval-lab">GitHub →</a>
+      </nav>
     </header>
     <main>
-      <section class="hero">
+      <section class="intro">
+        <p class="eyebrow">A WORKFLOW ORCHESTRATION SHOWCASE BY JD LEVINE</p>
+        <h1>From request<br />to resolved next step.</h1>
+        <p class="lede">
+          Coordinate the work. Keep a person in the loop.<br />Know what
+          happened when a response goes missing.
+        </p>
+        <p class="disclosure">
+          <span class="dot"></span> Interactive local workflow · fictional
+          business data · simulated ticket provider
+        </p>
+      </section>
+      <section class="setup card">
         <div>
-          <p class="eyebrow">DECISIONS, WITH A RECEIPT</p>
-          <h1>From proposal<br />to verified outcome.</h1>
-          <p class="intro">
-            Approve an exact change. Trace one execution. Discover what happened
-            when the result is uncertain.
+          <p class="eyebrow">01 / CHOOSE A REQUEST</p>
+          <h2>Run a support follow-up</h2>
+          <p class="muted">
+            Gather the relevant policy, prepare a ticket, then decide whether it
+            should run.
           </p>
         </div>
-        <aside class="hero-note">
-          <strong>A real local lab. A simulated provider.</strong>
-          <p>
-            IndexedDB commits persist the approval and write fence across
-            refreshes. No business account is connected, and no live AI creates
-            the proposal.
-          </p>
-          <span>Identity is simulated · No production authorization</span>
-        </aside>
-      </section>
-      <div id="fatal-error" role="alert" hidden></div>
-      <section id="lab">
-        <div class="toolbar">
+        <form id="start-form">
           <label
-            >Sandbox workspace<select
-              id="workspace"
-              disabled
-              aria-label="Sandbox workspace"
-            >
-              <option value="northstar">Northstar · Service Desk</option>
-              <option value="fieldnote">Fieldnote · Product Ops</option>
+            >Incoming request<select id="request">
+              <option value="REQ-1042">Cedar Studio · teammate access</option>
+              <option value="REQ-1043">Maple Works · invoice review</option>
             </select></label
-          ><label class="scenario-label"
-            >Choose a scenario<select
-              id="scenario"
-              disabled
-              aria-label="Choose a scenario"
-            >
-              <option value="clean">01 — Clean approved run</option>
-              <option value="edited">
-                02 — Proposal changes after approval
+          ><label
+            >Provider scenario<select id="scenario">
+              <option value="none">Normal response</option>
+              <option value="timeout-after-create">
+                Response lost after ticket creation
               </option>
-              <option value="timeout">
-                03 — Timeout after a provider write
+              <option value="receipt-mismatch">
+                Receipt does not match the approval
               </option>
-              <option value="interrupted">
-                04 — Interrupted after the fence
-              </option>
-              <option value="policy">
-                05 — Capability changes after approval
-              </option>
-              <option value="scope">06 — Wrong workspace</option>
-              <option value="mismatch">07 — Mismatched provider receipt</option>
             </select></label
-          ><button id="reset" disabled class="button quiet">
-            Reset local lab
+          ><button class="primary" id="start" type="submit">
+            Start workflow →
           </button>
-        </div>
-        <div class="scenario-guide">
-          <span>SCENARIO</span>
-          <h2 id="scenario-title">Loading local storage…</h2>
-          <p id="scenario-guide">Choose a scenario to begin.</p>
-        </div>
-        <div class="lab-grid">
-          <div class="decision-column">
-            <article class="card proposal-card">
-              <div class="card-top">
-                <p class="eyebrow">01 / PROPOSED CHANGE</p>
-                <span id="proposal-version" class="tag">v1</span>
-              </div>
-              <div class="capability-name">
-                ticket.create <span>LOCAL SIMULATOR</span>
-              </div>
-              <h3 id="proposal-title">Synthetic onboarding review</h3>
-              <p id="proposal-description" class="description"></p>
-              <dl class="context-grid">
-                <div>
-                  <dt>Simulated operator</dt>
-                  <dd>demo-operator</dd>
-                </div>
-                <div>
-                  <dt>Environment</dt>
-                  <dd>browser-lab</dd>
-                </div>
-                <div>
-                  <dt>Priority</dt>
-                  <dd id="proposal-priority">normal</dd>
-                </div>
-                <div>
-                  <dt>Capability binding</dt>
-                  <dd>
-                    <span id="binding-version">v1</span> ·
-                    <span id="binding-enabled">Enabled</span>
-                  </dd>
-                </div>
-              </dl>
-              <div class="subtle-actions">
-                <button id="edit" class="text-button" disabled>
-                  Simulate a proposal edit</button
-                ><button id="binding-toggle" class="text-button" disabled>
-                  Pause create capability
-                </button>
-              </div>
-            </article>
-            <article class="card approval-card">
-              <div class="card-top">
-                <p class="eyebrow">02 / BOUND APPROVAL</p>
-                <span
-                  >Approved version
-                  <strong id="approved-version">—</strong></span
-                >
-              </div>
-              <p class="small-copy">
-                The approval binds the workspace, proposal version, payload,
-                simulated operator, provider, environment and capability
-                version.
-              </p>
-              <code id="approval-hash"
-                >Approve a snapshot to bind its exact payload.</code
-              ><button id="approve" disabled class="button primary">
-                Approve this snapshot
-              </button>
-              <details>
-                <summary>Inspect the approval record</summary>
-                <pre id="approval-json">No approval recorded.</pre>
-              </details>
-            </article>
-            <article class="card execution-card">
-              <p class="eyebrow">03 / EXECUTE & OBSERVE</p>
-              <div class="execute-actions">
-                <button id="execute" class="button primary" disabled>
-                  Execute approved action</button
-                ><button id="concurrent" class="button secondary" disabled>
-                  Run twice concurrently
-                </button>
-              </div>
-              <div class="execute-actions">
-                <button id="replay" class="button quiet" disabled>
-                  Replay same request</button
-                ><button id="reconcile" class="button secondary" disabled>
-                  Discover existing outcome
-                </button>
-              </div>
-              <p class="fine-print">
-                Replay returns the durable execution record. Discovery looks for
-                an existing provider result; it never issues another create.
-              </p>
-            </article>
-          </div>
-          <div class="observation-column">
-            <article class="result-card">
-              <div class="result-top">
-                <p class="eyebrow">CURRENT OUTCOME</p>
-                <span id="action-status" data-state="draft">DRAFT</span>
-              </div>
-              <p id="action-detail" role="status">
-                Review the synthetic proposal and approve its exact snapshot.
-              </p>
-              <div class="counters">
-                <div>
-                  <strong id="create-count">0</strong
-                  ><span>Provider creates<br />for this operation</span>
-                </div>
-                <div>
-                  <strong id="receipt-count">0</strong
-                  ><span>Provider receipts<br />for this operation</span>
-                </div>
-              </div>
-              <dl class="receipt-meta">
-                <div>
-                  <dt>Execution fence</dt>
-                  <dd id="fence-status">Not acquired</dd>
-                </div>
-                <div>
-                  <dt>Verified receipt</dt>
-                  <dd id="receipt-id">No verified receipt</dd>
-                </div>
-              </dl>
-            </article>
-            <article class="trace-card">
-              <div class="card-top">
-                <p class="eyebrow">DURABLE TRACE</p>
-                <span>IndexedDB</span>
-              </div>
-              <ol id="trace">
-                <li class="empty-trace">Approve a snapshot to begin.</li>
-              </ol>
-              <details>
-                <summary>Inspect simulated provider receipts</summary>
-                <pre id="receipt-json">No provider receipt.</pre>
-              </details>
-            </article>
-          </div>
-        </div>
+        </form>
       </section>
-      <section class="principles">
+      <p id="notice" role="status">
+        Start a workflow to see its actual execution states.
+      </p>
+      <section id="run-view" hidden>
+        <div class="run-heading">
+          <div>
+            <p class="eyebrow">02 / FOLLOW THE WORK</p>
+            <h2 id="run-title">Execution map</h2>
+            <p class="muted" id="run-subtitle"></p>
+          </div>
+          <div class="run-badge" id="run-status">Waiting for review</div>
+        </div>
+        <div class="workspace">
+          <div class="map-area card">
+            <div class="section-label">
+              <span>LIVE EXECUTION MAP</span
+              ><span>SELECT A STEP TO INSPECT</span>
+            </div>
+            <ol id="map" aria-label="Workflow steps"></ol>
+            <div id="stop-branch" hidden>
+              ↳ Rejected · stopped with a recorded reason
+            </div>
+            <div class="local-stats">
+              <span>Provider create calls <b id="calls">0</b></span
+              ><span>Steps completed <b id="completed">0 / 7</b></span>
+            </div>
+          </div>
+          <aside class="inspector card">
+            <div class="section-label">
+              <span>STEP INSPECTOR</span><span id="step-number"></span>
+            </div>
+            <h3 id="step-title"></h3>
+            <span id="step-status" class="status"></span>
+            <p id="step-reason"></p>
+            <div id="step-content"></div>
+            <details>
+              <summary>Inspect structured input / output</summary>
+              <h4>Input</h4>
+              <pre id="step-input"></pre>
+              <h4>Output</h4>
+              <pre id="step-output"></pre>
+            </details>
+          </aside>
+        </div>
+        <section class="decision card" id="decision">
+          <div>
+            <p class="eyebrow">03 / MOVE IT FORWARD</p>
+            <h2 id="action-title">Review the proposed ticket</h2>
+            <p id="action-help" class="muted"></p>
+          </div>
+          <div id="actions">
+            <button class="primary" id="approve">Approve proposal</button>
+            <div class="reject">
+              <label for="reject-reason">Reason to stop</label
+              ><input
+                id="reject-reason"
+                maxlength="300"
+                value="Needs more information before creating a ticket."
+              /><button id="reject">Reject & stop</button>
+            </div>
+            <button class="primary" id="execute" hidden>
+              Create approved ticket</button
+            ><button class="primary" id="recover" hidden>
+              Discover existing outcome</button
+            ><button class="primary" id="resume" hidden>
+              Resume interrupted execution</button
+            ><button class="primary" id="verify" hidden>
+              Verify provider receipt</button
+            ><button class="primary" id="record" hidden>Record outcome</button>
+          </div>
+        </section>
+        <section id="outcome" class="outcome card" hidden>
+          <p class="eyebrow">VERIFIED WORKFLOW OUTPUT</p>
+          <h2 id="outcome-title"></h2>
+          <p id="outcome-description"></p>
+          <p class="muted">
+            Saved locally in this browser. This is a synthetic ticket, not a
+            message or task sent to an external service.
+          </p>
+        </section>
+        <section class="timeline card">
+          <div class="section-label">
+            <span>EVENT TIMELINE</span><span>ACTUAL LOCAL RUN RECORDS</span>
+          </div>
+          <ol id="timeline"></ol>
+        </section>
+      </section>
+      <section class="history">
         <div>
-          <p class="eyebrow">WHAT TO LOOK FOR</p>
-          <h2>The useful failure cases.</h2>
+          <p class="eyebrow">RECENT RUNS</p>
+          <h2>Your browser’s run history</h2>
+          <p class="muted">
+            Local records only. Open another tab to inspect the same saved run.
+            Use the technical lab to clear local demo data.
+          </p>
         </div>
-        <article>
-          <span>01</span>
-          <h3>Changed intent is denied.</h3>
-          <p>
-            A stale proposal, scope or capability cannot acquire a new execution
-            fence with the old approval.
-          </p>
-        </article>
-        <article>
-          <span>02</span>
-          <h3>Unknown is a real state.</h3>
-          <p>
-            A timeout can happen after a write. Retaining the fence trades
-            automatic retry for deliberate discovery and review.
-          </p>
-        </article>
-        <article>
-          <span>03</span>
-          <h3>A receipt needs checking.</h3>
-          <p>
-            The result must match the approved payload and workspace.
-            Correlation alone does not prove the right action happened.
-          </p>
-        </article>
+        <div id="history"></div>
       </section>
-      <section class="limits">
-        <strong>Lab boundaries</strong>
+      <section class="scope">
         <p>
-          This independently written demonstration uses two local browser
-          databases. Its identities and permissions are simulated; the browser
-          owner can inspect and change all local data. It is not a production
-          security boundary, server authorization service or distributed
-          database. All content is fictional. Lab state stays on this device
-          until reset or browser storage is cleared.
+          <b>What really runs:</b> fixture lookup, rule-based ticket
+          preparation, approval binding, local provider creation, receipt
+          verification, and saved outcome. The map reads persisted step states.
+        </p>
+        <p>
+          <b>Engineering scope:</b> a bounded sequential workflow with Web Locks
+          and IndexedDB. The separate local server companion demonstrates SQLite
+          and HTTP recovery for the ticket action. Identity and providers are
+          simulated.
         </p>
       </section>
     </main>
     <footer>
-      <span><a href="https://github.com/jcmd7/workflow-approval-lab">workflow approval lab · source</a></span
-      ><span>No external provider calls · No accounts · No analytics</span>
+      <span>Built by JD Levine · with Codex assistance</span
+      ><a href="https://github.com/jcmd7/workflow-approval-lab#readme"
+        >Architecture, tests & limitations →</a
+      >
     </footer>
   </body>
 </html>
