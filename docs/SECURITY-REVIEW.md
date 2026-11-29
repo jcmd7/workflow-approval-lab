@@ -1,4 +1,4 @@
-# Security review — Automation OS approval lab
+# Security review — Workflow Approval Lab
 
 Reviewed on 2026-11-29. Application baseline: `cbb225b13335ed765a256cd9a8b549dae3c07814`. Documentation, copy corrections and the reproducible CI scanner were added after the baseline review; the final committed files/history are scanned again before release.
 

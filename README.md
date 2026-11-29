@@ -1,6 +1,7 @@
-# Automation OS · Approval Lab
+# Workflow Approval Lab
 
-**Local review candidate — not deployed yet.** [Engineering notes](docs/ENGINEERING.md) · [Validation](docs/VALIDATION.md) · [Security review](docs/SECURITY-REVIEW.md)
+[![Checks](https://github.com/jcmd7/workflow-approval-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/jcmd7/workflow-approval-lab/actions/workflows/ci.yml)
+**[Try the live demo](https://workflow-approval-lab.vercel.app/)** [Engineering notes](docs/ENGINEERING.md) · [Validation](docs/VALIDATION.md) · [Security review](docs/SECURITY-REVIEW.md)
 
 An independently written, synthetic workflow lab. Approve an exact proposal, commit a durable execution fence, inspect a simulated provider receipt, and recover an uncertain outcome without another create.
 
