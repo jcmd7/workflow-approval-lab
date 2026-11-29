@@ -15,3 +15,7 @@ The hard tradeoff is an unresolved operation with no discovery match. A permanen
 The companion adds process/network persistence evidence. Production identity, policy enforcement and real-provider contracts remain separate work.
 
 JD Levine owns the project direction and public release scope. Codex assisted implementation, verification and documentation.
+
+## Demo copy
+
+The product page keeps one short note identifying sample data and prerecorded narration or simulated provider actions. Detailed implementation and trust boundaries live in the README and engineering notes. Action status and failure messages remain specific so visitors can understand what happened.

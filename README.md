@@ -15,7 +15,7 @@ Follow a support request through policy lookup, proposed ticket preparation, hum
 4. Refresh, then **Discover existing outcome**. The workflow continues with one provider create.
 5. Try rejecting a proposal or selecting the billing request to see different routing and priority.
 
-Business records and the ticket provider are fictional. The browser executes real local transformations and IndexedDB transactions. No provider account, key, paid API or external business action is required.
+The demo uses two fictional requests and a simulated ticket provider. Workflow transitions and records run in your browser with IndexedDB.
 
 ## Engineering demonstrated
 
@@ -25,7 +25,7 @@ Business records and the ticket provider are fictional. The browser executes rea
 - Cross-tab transition serialization, refresh continuation and schema migration preserving existing records.
 - A separate local **SQLite/HTTP server companion** proving ticket-action recovery across real processes.
 
-**Stack:** TypeScript, JavaScript, IndexedDB, Web Locks, Node.js, SQLite, HTTP and Playwright. The hosted root is a bounded sequential workflow, not a general-purpose orchestration engine.
+**Stack:** TypeScript, JavaScript, IndexedDB, Web Locks, Node.js, SQLite, HTTP and Playwright. The hosted workflow follows one support request through a complete, inspectable sequence.
 
 ## Run and verify
 
@@ -47,10 +47,10 @@ Browser acceptance covers completion, dependency gates, rejection, stale proposa
 
 ## Decisions and scope
 
-The graph reads persisted execution state; it does not animate an illustrative process. Human review and uncertain outcomes deliberately pause work. Local history shows actual runs in this browser, without fabricated business metrics.
+The graph reads persisted execution state. Human review and uncertain outcomes pause dependent work until a decision or recovery result is available.
 
-Identity and provider access are simulated. Browser storage can be modified or evicted; Web Locks support is required. There is no production authentication, secure tenant isolation, real-provider acceptance or general exactly-once guarantee. The loopback-only server companion demonstrates one ticket action's recovery and is excluded from the static deployment; it does not run the browser's multi-step workflow.
+The hosted demo uses simulated identity and provider access, with records held in the visitor’s browser. The loopback server companion exercises one ticket action over SQLite and HTTP. See the [workflow architecture](docs/ORCHESTRATION.md) for persistence, trust boundaries and recovery tradeoffs.
 
-Maintained by JD Levine, with Codex assistance. This public implementation is independent of the private original. No private source or operating data is included.
+Maintained by JD Levine, with Codex assistance. This public implementation is independent of the private original.
 
 [Workflow architecture](docs/ORCHESTRATION.md) · [Engineering](docs/ENGINEERING.md) · [Decisions](docs/DECISIONS.md) · [Validation](docs/VALIDATION.md) · [Security](SECURITY.md) · [Portfolio evaluation terms](LICENSE)
