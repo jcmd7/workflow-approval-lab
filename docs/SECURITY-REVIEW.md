@@ -25,3 +25,7 @@ Repeat [the release checks](../SECURITY.md) after code, dependency, configuratio
 ## Independently written server companion follow-up
 
 The local companion is outside the static `web/` output. It uses synthetic input, loopback-only listeners, Host/Origin checks, a 16 KiB JSON body limit, prepared SQLite statements and a startup-only loopback provider origin. No provider credential or external account is configured. Review and acceptance include real process exit/restart and HTTP disconnect. Simulated identity remains outside a trusted authentication boundary; this is not a production service.
+
+## Product workflow extension — 2026-11-29
+
+Reviewed independently written fixture lookup/proposal rules, per-run Web Locks, step dependency gates, durable run records, safe-text inspectors and schema migration. Existing immutable approval checks and the permanent provider fence remain the enforcement point for local create behavior. Browser acceptance exercises stale approvals, rejection with zero creates, response-loss recovery with one create, mismatched receipts, refresh, two tabs, interrupted UI continuation and existing-data migration. Identity and storage are still controlled by the local visitor; this is not a production authorization boundary. No hosted server, customer data or provider credential is added. Source/history secret scans are rerun before release; this is a scoped review, not a certification.

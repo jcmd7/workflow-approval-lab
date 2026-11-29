@@ -1,0 +1,339 @@
+import {
+  SupportWorkflow,
+  steps,
+  type Run,
+  type Step,
+} from "./orchestration.js";
+const labels: Record<Step, string> = {
+  intake: "Receive request",
+  context: "Gather context",
+  proposal: "Prepare proposed ticket",
+  approval: "Human review",
+  execute: "Create ticket",
+  verify: "Verify receipt",
+  record: "Record outcome",
+};
+const descriptions: Record<Step, string> = {
+  intake: "Fictional request fixture",
+  context: "Look up the relevant local policy",
+  proposal: "Build the follow-up payload",
+  approval: "Approve or stop with a reason",
+  execute: "Local provider · durable action fence",
+  verify: "Compare actual receipt and approval",
+  record: "Save the verified business output",
+};
+function el<T extends HTMLElement = HTMLElement>(id: string): T {
+  return document.getElementById(id) as T;
+}
+function node(tag: string, text?: string, className?: string) {
+  const value = document.createElement(tag);
+  if (text !== undefined) value.textContent = text;
+  if (className) value.className = className;
+  return value;
+}
+let workflow: SupportWorkflow,
+  run: Run | undefined,
+  selected: Step = "approval",
+  busy = false;
+const buttons = [
+  "approve",
+  "reject",
+  "execute",
+  "recover",
+  "resume",
+  "verify",
+  "record",
+];
+const status = (value: string) =>
+  value === "done" ? "Completed" : value === "pending" ? "Not started" : value;
+function finalStatus(value: Run) {
+  return value.outcome
+    ? "Completed"
+    : value.nodes.approval.status === "rejected"
+      ? "Rejected"
+      : value.nodes.execute.status === "uncertain"
+        ? "Needs recovery"
+        : Object.values(value.nodes).some((n) => n.status === "held")
+          ? "Held for review"
+          : value.nodes.approval.status === "waiting"
+            ? "Waiting for review"
+            : "In progress";
+}
+function inspector() {
+  if (!run) return;
+  const current = run.nodes[selected];
+  el("step-number").textContent =
+    `${steps.indexOf(selected) + 1} / ${steps.length}`;
+  el("step-title").textContent = labels[selected];
+  el("step-status").textContent = status(current.status);
+  el("step-status").dataset.state = current.status;
+  el("step-reason").textContent = current.reason;
+  el("step-input").textContent = JSON.stringify(current.input ?? null, null, 2);
+  el("step-output").textContent = JSON.stringify(
+    current.output ?? null,
+    null,
+    2,
+  );
+  const content = el("step-content");
+  content.replaceChildren();
+  const add = (title: string, text: string) => {
+    content.append(node("h4", title), node("p", text, "value"));
+  };
+  if (selected === "intake") add(run.request.account, run.request.text);
+  if (selected === "context" && current.output) {
+    const value = current.output as { owner: string; policy: string };
+    add("Relevant local policy", value.policy);
+    add("Routing owner", value.owner);
+  }
+  if (selected === "proposal" || selected === "approval") {
+    const proposal = run.nodes.proposal.output as {
+      intent: { title: string; description: string; priority: string };
+    };
+    add("Proposed ticket", proposal.intent.title);
+    add("Description", proposal.intent.description);
+    add("Priority", proposal.intent.priority);
+  }
+  if (selected === "execute" && current.output) {
+    const action = current.output as { receiptId?: string; reason: string };
+    add("Execution result", action.receiptId || action.reason);
+  }
+  if (selected === "verify" && run.receipt) {
+    add("Verified local ticket", run.receipt.id);
+    add("Payload", run.receipt.intent.title);
+  }
+  if (selected === "record" && run.outcome)
+    add("Recorded outcome", `${run.outcome.ticketId} · ${run.outcome.title}`);
+}
+async function render() {
+  if (!run) return;
+  el("run-view").hidden = false;
+  el("run-title").textContent = `${run.request.account} · support follow-up`;
+  el("run-subtitle").textContent =
+    `${run.request.id} / ${new Date(run.createdAt).toLocaleString()} / saved in this browser`;
+  el("run-status").textContent = finalStatus(run);
+  el("notice").textContent =
+    `Saved · ${finalStatus(run)}. Select a step to inspect its actual inputs and outputs.`;
+  el("map").replaceChildren();
+  for (const step of steps) {
+    const state = run.nodes[step],
+      li = node("li"),
+      button = node("button") as HTMLButtonElement;
+    li.dataset.state = state.status;
+    button.type = "button";
+    button.setAttribute("aria-pressed", String(step === selected));
+    button.setAttribute(
+      "aria-label",
+      `${labels[step]}: ${status(state.status)}`,
+    );
+    const text = node("span");
+    text.append(
+      node("strong", labels[step]),
+      node("small", descriptions[step]),
+    );
+    const badge = node("span", status(state.status), "status");
+    badge.dataset.state = state.status;
+    button.append(
+      node(
+        "span",
+        state.status === "done" ? "✓" : String(steps.indexOf(step) + 1),
+        "number",
+      ),
+      text,
+      badge,
+    );
+    button.addEventListener("click", () => {
+      selected = step;
+      void render();
+    });
+    li.append(button);
+    el("map").append(li);
+  }
+  el("stop-branch").hidden = run.nodes.approval.status !== "rejected";
+  el("calls").textContent = String(await workflow.calls(run));
+  el("completed").textContent =
+    `${steps.filter((step) => run!.nodes[step].status === "done").length} / 7`;
+  inspector();
+  for (const id of buttons) el(id).hidden = true;
+  const approval = run.nodes.approval.status,
+    execution = run.nodes.execute.status;
+  (document.querySelector(".reject") as HTMLElement).hidden =
+    approval !== "waiting";
+  let title = "Workflow stopped",
+    help =
+      "The recorded reason is visible in the step inspector. Start another request to try a different decision.";
+  if (approval === "waiting") {
+    el("approve").hidden = false;
+    el("reject").hidden = false;
+    title = "Review the proposed ticket";
+    help =
+      "Inspect the request and policy, then approve this exact ticket or stop with a reason.";
+  } else if (approval === "done" && execution === "waiting") {
+    el("execute").hidden = false;
+    title = "Create the approved follow-up";
+    help =
+      "This calls the local ticket provider. It does not change account permissions or send a message.";
+  } else if (execution === "running") {
+    el("resume").hidden = false;
+    el("recover").hidden = false;
+    title = "Execution was interrupted";
+    help =
+      "Resume safely through the existing action fence, or discover an outcome if provider access already occurred.";
+  } else if (execution === "uncertain" || execution === "held") {
+    el("recover").hidden = false;
+    title =
+      execution === "held"
+        ? "Execution needs investigation"
+        : "The response is missing";
+    help =
+      "Dependent steps are paused. Discover the existing result without making another create call. A mismatched receipt remains held.";
+  } else if (run.nodes.verify.status === "waiting") {
+    el("verify").hidden = false;
+    title = "Verify the actual receipt";
+    help =
+      "Read the provider record and compare its workspace, operation, hash and ticket fields with the approval.";
+  } else if (run.nodes.record.status === "waiting") {
+    el("record").hidden = false;
+    title = "Record the confirmed outcome";
+    help = "Save the verified ticket as the output of this workflow.";
+  } else if (run.outcome) {
+    title = "Follow-up coordinated";
+    help =
+      "The request reached a verified, recorded ticket. Inspect any step or try the lost-response scenario.";
+  }
+  el("action-title").textContent = title;
+  el("action-help").textContent = help;
+  el("outcome").hidden = !run.outcome;
+  if (run.outcome) {
+    el("outcome-title").textContent = run.outcome.title;
+    el("outcome-description").textContent =
+      `${run.outcome.ticketId} · ${run.outcome.account} · ${run.outcome.priority} priority · verified and recorded`;
+  }
+  el("timeline").replaceChildren();
+  for (const entry of run.events) {
+    const li = node("li");
+    li.append(
+      node("time", new Date(entry.at).toLocaleTimeString()),
+      node("span", `${labels[entry.step]} — ${entry.detail}`),
+    );
+    el("timeline").append(li);
+  }
+  await history();
+}
+async function history() {
+  const rows = await workflow.list();
+  el("history").replaceChildren();
+  if (!rows.length)
+    el("history").append(
+      node("p", "No runs yet. Start a fictional request above.", "muted"),
+    );
+  for (const row of rows) {
+    const button = node(
+      "button",
+      `${row.request.account} · ${finalStatus(row)}`,
+    ) as HTMLButtonElement;
+    button.type = "button";
+    button.append(
+      node(
+        "small",
+        `${row.request.id} / ${new Date(row.createdAt).toLocaleString()}`,
+      ),
+    );
+    button.addEventListener("click", () => {
+      void act(async () => {
+        run = await workflow.get(row.id);
+        selected = "approval";
+        const url = new URL(location.href);
+        url.searchParams.set("run", row.id);
+        window.history.replaceState(null, "", url);
+      });
+    });
+    el("history").append(button);
+  }
+}
+async function act(fn: () => Promise<void>) {
+  if (busy) return;
+  busy = true;
+  document
+    .querySelectorAll<HTMLButtonElement>("button")
+    .forEach((button) => (button.disabled = true));
+  try {
+    await fn();
+    el("notice").textContent = run
+      ? `Saved · ${finalStatus(run)}. Select a step to inspect its actual inputs and outputs.`
+      : "Ready.";
+    await render();
+  } catch (error) {
+    el("notice").textContent =
+      error instanceof Error
+        ? error.message
+        : "The local workflow could not continue.";
+  } finally {
+    busy = false;
+    document
+      .querySelectorAll<HTMLButtonElement>("button")
+      .forEach((button) => (button.disabled = false));
+  }
+}
+el("start-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  void act(async () => {
+    const fault = el<HTMLSelectElement>("scenario").value as Run["fault"];
+    run = await workflow.start(el<HTMLSelectElement>("request").value, fault);
+    selected = "approval";
+    const url = new URL(location.href);
+    url.searchParams.set("run", run.id);
+    window.history.replaceState(null, "", url);
+  });
+});
+for (const id of buttons)
+  el(id).addEventListener("click", () => {
+    void act(async () => {
+      if (!run) return;
+      if (id === "approve") {
+        run = await workflow.approve(run.id);
+        selected = "execute";
+      } else if (id === "reject") {
+        run = await workflow.reject(
+          run.id,
+          el<HTMLInputElement>("reject-reason").value,
+        );
+        selected = "approval";
+      } else if (id === "execute" || id === "resume") {
+        run = await workflow.execute(run.id);
+        selected = "execute";
+      } else if (id === "recover") {
+        run = await workflow.recover(run.id);
+        selected = run.nodes.execute.status === "done" ? "verify" : "execute";
+      } else if (id === "verify") {
+        run = await workflow.verify(run.id);
+        selected = "verify";
+      } else if (id === "record") {
+        run = await workflow.record(run.id);
+        selected = "record";
+      }
+    });
+  });
+async function start() {
+  try {
+    workflow = await SupportWorkflow.open();
+    const id = new URL(location.href).searchParams.get("run");
+    if (id) {
+      run = await workflow.get(id);
+      await render();
+    } else await history();
+  } catch (error) {
+    el("notice").textContent =
+      error instanceof Error ? error.message : "Local storage is unavailable.";
+    el<HTMLButtonElement>("start").disabled = true;
+  }
+}
+window.addEventListener("pagehide", (event) => {
+  if (!event.persisted) workflow?.close();
+});
+window.addEventListener("focus", () => {
+  if (workflow && !busy && run)
+    void act(async () => {
+      run = await workflow.get(run!.id);
+    });
+});
+void start();

@@ -5,19 +5,26 @@ export const PROVIDER_DB = "automation-lab-provider-v1";
 
 export function openDb(name: string): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open(name, 1);
+    const request = indexedDB.open(name, name === ACTION_DB ? 2 : 1);
     request.onupgradeneeded = () => {
       const db = request.result;
       if (name === ACTION_DB) {
-        db.createObjectStore("proposals", { keyPath: "id" });
-        db.createObjectStore("approvals", { keyPath: "id" });
-        db.createObjectStore("actions", { keyPath: "id" });
-        db.createObjectStore("events", { keyPath: "id", autoIncrement: true });
-        const bindings = db.createObjectStore("bindings", {
-          keyPath: "workspace",
-        });
-        bindings.add({ workspace: "northstar", version: 1, enabled: true });
-        bindings.add({ workspace: "fieldnote", version: 1, enabled: true });
+        if (!db.objectStoreNames.contains("runs"))
+          db.createObjectStore("runs", { keyPath: "id" });
+        if (!db.objectStoreNames.contains("proposals")) {
+          db.createObjectStore("proposals", { keyPath: "id" });
+          db.createObjectStore("approvals", { keyPath: "id" });
+          db.createObjectStore("actions", { keyPath: "id" });
+          db.createObjectStore("events", {
+            keyPath: "id",
+            autoIncrement: true,
+          });
+          const bindings = db.createObjectStore("bindings", {
+            keyPath: "workspace",
+          });
+          bindings.add({ workspace: "northstar", version: 1, enabled: true });
+          bindings.add({ workspace: "fieldnote", version: 1, enabled: true });
+        }
       } else {
         const receipts = db.createObjectStore("receipts", { keyPath: "id" });
         receipts.createIndex("operation", "operation");
