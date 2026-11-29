@@ -11,6 +11,11 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Scan committed source and history for secrets
+        run: bash scripts/check-secrets.sh
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc

@@ -1,5 +1,7 @@
 # Automation OS · Approval Lab
 
+**Local review candidate — not deployed yet.** [Engineering notes](docs/ENGINEERING.md) · [Validation](docs/VALIDATION.md) · [Security review](docs/SECURITY-REVIEW.md)
+
 An independently written, synthetic workflow lab. Approve an exact proposal, commit a durable execution fence, inspect a simulated provider receipt, and recover an uncertain outcome without another create.
 
 ![An approved local run with one provider create](docs/screenshots/approved-run.png)
@@ -22,6 +24,10 @@ All proposals, identities and receipts are fictional. No model generates a propo
 
 No private project code, operating configuration, provider credentials, real records or original Git history were imported. This lab demonstrates common approval/execution patterns with a new implementation.
 
+## Engineering demonstrated
+
+TypeScript runtime contracts, transaction ordering across two local systems, duplicate prevention across tabs, explicit uncertain outcomes and recovery without blind retries. The UI makes the failure cases observable through a durable trace and per-operation provider receipts.
+
 ## Run and verify
 
 Use the Node version in `.nvmrc`; Node 22.18+ and Python 3 for the static development server are required.
@@ -38,6 +44,8 @@ Open [localhost:8090](http://localhost:8090). `web/` includes compiled JavaScrip
 npm test
 npx playwright install chromium
 npm run test:browser
+bash scripts/check-secrets.sh
+npm audit
 ```
 
 The browser suite uses actual IndexedDB in desktop and mobile-sized Chromium. It exercises separate tabs racing for one action, refresh/recovery, binding changes, scope mismatch, changed receipts, ambiguous discovery, a controlled stale discovery result, visitor-context isolation and reset of both local systems. Domain tests cover allowlisting, canonicalization, snapshot identity and receipt comparison.
@@ -70,3 +78,9 @@ IndexedDB durability is browser-managed local persistence. Storage can be evicte
 The current tab stores only synthetic record pointers and scenario choice in session storage. The lab bounds proposals and actions, and **Reset local lab** deletes its two local databases. Other browser engines, physical devices and real provider behavior require separate validation.
 
 Copyright is retained under the [portfolio evaluation terms](LICENSE). Local evaluation is permitted; broad reuse permission is not granted. No third-party artwork, real customer data or private repository material is bundled.
+
+## Review and maintenance
+
+The [dated security review](docs/SECURITY-REVIEW.md) records the source/history scans, dependency check and lab trust boundary. CI scans the complete committed tree and checked-out history with pinned, checksum-verified Gitleaks before running the acceptance suite. The scanner script downloads Linux x86-64 tooling when needed; other platforms need Gitleaks 8.30.1 installed. A clean scan does not certify production security. See [security guidance](SECURITY.md).
+
+Implementation and documentation were developed with Codex assistance. The lab is a new standalone implementation and makes no claim that its source is the original private production system.
