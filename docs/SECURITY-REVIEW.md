@@ -21,3 +21,7 @@ The original private project and its operational environment are excluded. Brows
 The checks combined local default-rule secret scans, tracked-file inventories, lockfile advisory checks, and manual review of input/rendering/authority paths. No live keys were exercised. The public Git history available locally was checked; unreferenced/deleted objects, forks, caches and unrelated private repositories were not cleared. Screenshots and media were inventoried for provenance; binary files are not exhaustively analyzed for embedded secrets.
 
 Repeat [the release checks](../SECURITY.md) after code, dependency, configuration or deployment changes.
+
+## Independently written server companion follow-up
+
+The local companion is outside the static `web/` output. It uses synthetic input, loopback-only listeners, Host/Origin checks, a 16 KiB JSON body limit, prepared SQLite statements and a startup-only loopback provider origin. No provider credential or external account is configured. Review and acceptance include real process exit/restart and HTTP disconnect. Simulated identity remains outside a trusted authentication boundary; this is not a production service.

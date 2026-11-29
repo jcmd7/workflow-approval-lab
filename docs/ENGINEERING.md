@@ -31,3 +31,7 @@ Only synthetic proposal IDs, approval IDs, workspace and scenario pointers are s
 ## Known limits and next steps
 
 No trusted clock, signed grant, permission expiry, real cancellation or provider rate limiting is modelled. Transactions are browser-managed; clearing or eviction removes local guarantees. The provider shares the JavaScript client and origin with the lab despite being stored separately. Real integrations require trusted server enforcement, durable server-side fencing, independent provider contracts, access controls and operational recovery design.
+
+## Server companion
+
+The separate [SQLite/HTTP companion](SERVER-COMPANION.md) uses the public domain contracts across real loopback services and separate SQLite databases. It is runnable from source and acceptance-tested across process exit/restart. The hosted UI remains the browser implementation. Neither implementation supplies production authentication.

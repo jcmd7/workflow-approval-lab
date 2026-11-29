@@ -7,7 +7,9 @@
     "build": "tsc",
     "typecheck": "tsc --noEmit",
     "test": "npm run build && node --test tests/domain.test.mjs",
-    "test:browser": "npm run build && playwright test"
+    "test:browser": "npm run build && playwright test",
+    "test:server": "npm run build && node --test tests/server/recovery.test.mjs",
+    "demo:server": "npm run build && node scripts/demo-server.mjs"
   },
   "engines": {
     "node": ">=22.18.0"
