@@ -25,5 +25,6 @@ jobs:
           python-version: '3.12'
       - run: npm ci
       - run: npm test
+      - run: npm run test:server
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test
