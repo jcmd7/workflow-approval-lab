@@ -1,0 +1,20 @@
+{
+  "name": "automation-os-approval-lab",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run build && node --test tests/domain.test.mjs",
+    "test:browser": "npm run build && playwright test"
+  },
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "typescript": "5.9.3",
+    "prettier": "3.6.2"
+  }
+}

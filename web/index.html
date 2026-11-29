@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Automation OS — Approval Lab</title>
+    <meta
+      name="description"
+      content="Explore a synthetic approval, execution and recovery workflow with durable local transactions and a simulated provider."
+    />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231c2240'/%3E%3Cpath d='M17 32l10 10 20-22' fill='none' stroke='%23b8a7ff' stroke-width='6'/%3E%3C/svg%3E"
+    />
+    <script type="module" src="lib/app.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#lab">Skip to the lab</a>
+    <header>
+      <a class="brand" href="#"
+        ><span aria-hidden="true">✓</span> automation<span class="brand-os"
+          >os</span
+        ></a
+      ><span class="lab-label">APPROVAL LAB / 01</span>
+      <div class="local-badge"><i></i> LOCAL SANDBOX</div>
+    </header>
+    <main>
+      <section class="hero">
+        <div>
+          <p class="eyebrow">DECISIONS, WITH A RECEIPT</p>
+          <h1>From proposal<br />to verified outcome.</h1>
+          <p class="intro">
+            Approve an exact change. Trace one execution. Discover what happened
+            when the result is uncertain.
+          </p>
+        </div>
+        <aside class="hero-note">
+          <strong>A real local lab. A simulated provider.</strong>
+          <p>
+            IndexedDB commits persist the approval and write fence across
+            refreshes. No business account is connected, and no live AI creates
+            the proposal.
+          </p>
+          <span>Identity is simulated · No production authorization</span>
+        </aside>
+      </section>
+      <div id="fatal-error" role="alert" hidden></div>
+      <section id="lab">
+        <div class="toolbar">
+          <label
+            >Sandbox workspace<select
+              id="workspace"
+              disabled
+              aria-label="Sandbox workspace"
+            >
+              <option value="northstar">Northstar · Service Desk</option>
+              <option value="fieldnote">Fieldnote · Product Ops</option>
+            </select></label
+          ><label class="scenario-label"
+            >Choose a scenario<select
+              id="scenario"
+              disabled
+              aria-label="Choose a scenario"
+            >
+              <option value="clean">01 — Clean approved run</option>
+              <option value="edited">
+                02 — Proposal changes after approval
+              </option>
+              <option value="timeout">
+                03 — Timeout after a provider write
+              </option>
+              <option value="interrupted">
+                04 — Interrupted after the fence
+              </option>
+              <option value="policy">
+                05 — Capability changes after approval
+              </option>
+              <option value="scope">06 — Wrong workspace</option>
+              <option value="mismatch">07 — Mismatched provider receipt</option>
+            </select></label
+          ><button id="reset" disabled class="button quiet">
+            Reset local lab
+          </button>
+        </div>
+        <div class="scenario-guide">
+          <span>SCENARIO</span>
+          <h2 id="scenario-title">Loading local storage…</h2>
+          <p id="scenario-guide">Choose a scenario to begin.</p>
+        </div>
+        <div class="lab-grid">
+          <div class="decision-column">
+            <article class="card proposal-card">
+              <div class="card-top">
+                <p class="eyebrow">01 / PROPOSED CHANGE</p>
+                <span id="proposal-version" class="tag">v1</span>
+              </div>
+              <div class="capability-name">
+                ticket.create <span>LOCAL SIMULATOR</span>
+              </div>
+              <h3 id="proposal-title">Synthetic onboarding review</h3>
+              <p id="proposal-description" class="description"></p>
+              <dl class="context-grid">
+                <div>
+                  <dt>Simulated operator</dt>
+                  <dd>demo-operator</dd>
+                </div>
+                <div>
+                  <dt>Environment</dt>
+                  <dd>browser-lab</dd>
+                </div>
+                <div>
+                  <dt>Priority</dt>
+                  <dd id="proposal-priority">normal</dd>
+                </div>
+                <div>
+                  <dt>Capability binding</dt>
+                  <dd>
+                    <span id="binding-version">v1</span> ·
+                    <span id="binding-enabled">Enabled</span>
+                  </dd>
+                </div>
+              </dl>
+              <div class="subtle-actions">
+                <button id="edit" class="text-button" disabled>
+                  Simulate a proposal edit</button
+                ><button id="binding-toggle" class="text-button" disabled>
+                  Pause create capability
+                </button>
+              </div>
+            </article>
+            <article class="card approval-card">
+              <div class="card-top">
+                <p class="eyebrow">02 / BOUND APPROVAL</p>
+                <span
+                  >Approved version
+                  <strong id="approved-version">—</strong></span
+                >
+              </div>
+              <p class="small-copy">
+                The approval binds the workspace, proposal version, payload,
+                simulated operator, provider, environment and capability
+                version.
+              </p>
+              <code id="approval-hash"
+                >Approve a snapshot to bind its exact payload.</code
+              ><button id="approve" disabled class="button primary">
+                Approve this snapshot
+              </button>
+              <details>
+                <summary>Inspect the approval record</summary>
+                <pre id="approval-json">No approval recorded.</pre>
+              </details>
+            </article>
+            <article class="card execution-card">
+              <p class="eyebrow">03 / EXECUTE & OBSERVE</p>
+              <div class="execute-actions">
+                <button id="execute" class="button primary" disabled>
+                  Execute approved action</button
+                ><button id="concurrent" class="button secondary" disabled>
+                  Run twice concurrently
+                </button>
+              </div>
+              <div class="execute-actions">
+                <button id="replay" class="button quiet" disabled>
+                  Replay same request</button
+                ><button id="reconcile" class="button secondary" disabled>
+                  Discover existing outcome
+                </button>
+              </div>
+              <p class="fine-print">
+                Replay returns the durable execution record. Discovery looks for
+                an existing provider result; it never issues another create.
+              </p>
+            </article>
+          </div>
+          <div class="observation-column">
+            <article class="result-card">
+              <div class="result-top">
+                <p class="eyebrow">CURRENT OUTCOME</p>
+                <span id="action-status" data-state="draft">DRAFT</span>
+              </div>
+              <p id="action-detail" role="status">
+                Review the synthetic proposal and approve its exact snapshot.
+              </p>
+              <div class="counters">
+                <div>
+                  <strong id="create-count">0</strong
+                  ><span>Provider creates<br />for this operation</span>
+                </div>
+                <div>
+                  <strong id="receipt-count">0</strong
+                  ><span>Provider receipts<br />for this operation</span>
+                </div>
+              </div>
+              <dl class="receipt-meta">
+                <div>
+                  <dt>Execution fence</dt>
+                  <dd id="fence-status">Not acquired</dd>
+                </div>
+                <div>
+                  <dt>Verified receipt</dt>
+                  <dd id="receipt-id">No verified receipt</dd>
+                </div>
+              </dl>
+            </article>
+            <article class="trace-card">
+              <div class="card-top">
+                <p class="eyebrow">DURABLE TRACE</p>
+                <span>IndexedDB</span>
+              </div>
+              <ol id="trace">
+                <li class="empty-trace">Approve a snapshot to begin.</li>
+              </ol>
+              <details>
+                <summary>Inspect simulated provider receipts</summary>
+                <pre id="receipt-json">No provider receipt.</pre>
+              </details>
+            </article>
+          </div>
+        </div>
+      </section>
+      <section class="principles">
+        <div>
+          <p class="eyebrow">WHAT TO LOOK FOR</p>
+          <h2>The useful failure cases.</h2>
+        </div>
+        <article>
+          <span>01</span>
+          <h3>Changed intent is denied.</h3>
+          <p>
+            A stale proposal, scope or capability cannot acquire a new execution
+            fence with the old approval.
+          </p>
+        </article>
+        <article>
+          <span>02</span>
+          <h3>Unknown is a real state.</h3>
+          <p>
+            A timeout can happen after a write. Retaining the fence trades
+            automatic retry for deliberate discovery and review.
+          </p>
+        </article>
+        <article>
+          <span>03</span>
+          <h3>A receipt needs checking.</h3>
+          <p>
+            The result must match the approved payload and workspace.
+            Correlation alone does not prove the right action happened.
+          </p>
+        </article>
+      </section>
+      <section class="limits">
+        <strong>Lab boundaries</strong>
+        <p>
+          This independently written demonstration uses two local browser
+          databases. Its identities and permissions are simulated; the browser
+          owner can inspect and change all local data. It is not a production
+          security boundary, server authorization service or distributed
+          database. All content is fictional. Lab state stays on this device
+          until reset or browser storage is cleared.
+        </p>
+      </section>
+    </main>
+    <footer>
+      <span>automation os / approval lab</span
+      ><span>No external provider calls · No accounts · No analytics</span>
+    </footer>
+  </body>
+</html>
