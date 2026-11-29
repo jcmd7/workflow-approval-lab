@@ -4,7 +4,7 @@ Reviewed on 2026-11-29. Application baseline: `cbb225b13335ed765a256cd9a8b549dae
 
 ## Result
 
-Gitleaks 8.30.1 found no secret matches in the fresh Git history or committed tree. npm audit reported zero known vulnerabilities in the lockfile on this date. Source review traced snapshot validation, fence transaction commit, provider effect, receipt comparison and recovery. The recorded acceptance run passed strict TypeScript compilation, 7 domain checks and 22 desktop/mobile Chromium checks, including two-tab execution races, stale approvals, receipt mismatch and delayed discovery. This lab has not been deployed, so no production HTTP claim is made.
+Gitleaks 8.30.1 found no secret matches in the fresh Git history or committed tree. npm audit reported zero known vulnerabilities in the lockfile on this date. Source review traced snapshot validation, fence transaction commit, provider effect, receipt comparison and recovery. The recorded acceptance run passed strict TypeScript compilation, 7 domain checks and 22 desktop/mobile Chromium checks, including two-tab execution races, stale approvals, receipt mismatch and delayed discovery. Those baseline checks preceded the first deployment and make no production HTTP claim. The public release is separately verified before its demo link is delivered.
 
 No exposed credential or confirmed exploitable vulnerability was identified within these reviewed paths. This is a bounded local review, not a managed Codex Security scan, penetration test or security certification. The managed scan service was unavailable in the session.
 

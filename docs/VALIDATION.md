@@ -28,6 +28,6 @@ Desktop/mobile projects vary viewport and touch settings in Chromium. They do no
 
 ## Recorded local result
 
-On 2026-11-29, the strict TypeScript build, 7 Node domain checks and all 22 Chromium browser checks passed. Browser checks ran with desktop and mobile viewport projects using Chromium on Linux. The local Node runtime was 24.22.3; CI is configured separately for the pinned Node 22 runtime and has not run on GitHub yet.
+On 2026-11-29, the strict TypeScript build, 7 Node domain checks and all 22 Chromium browser checks passed. Browser checks ran with desktop and mobile viewport projects using Chromium on Linux. The local Node runtime was 24.22.3; CI runs separately on the pinned Node 22 runtime. The first public GitHub run also passed the domain and browser checks.
 
 [Desktop approved run](screenshots/approved-run.png), [mobile approved run](screenshots/approved-run-mobile.png), and [recovered timeout](screenshots/recovered-run.png) are screenshots from that acceptance run.
