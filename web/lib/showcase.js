@@ -9,11 +9,11 @@ const labels = {
     record: "Record outcome",
 };
 const descriptions = {
-    intake: "Fictional request fixture",
-    context: "Look up the relevant local policy",
+    intake: "Incoming support request",
+    context: "Find the relevant policy",
     proposal: "Build the follow-up payload",
     approval: "Approve or stop with a reason",
-    execute: "Local provider · durable action fence",
+    execute: "Create the approved follow-up",
     verify: "Compare actual receipt and approval",
     record: "Save the verified business output",
 };
@@ -73,7 +73,7 @@ function inspector() {
         add(run.request.account, run.request.text);
     if (selected === "context" && current.output) {
         const value = current.output;
-        add("Relevant local policy", value.policy);
+        add("Relevant policy", value.policy);
         add("Routing owner", value.owner);
     }
     if (selected === "proposal" || selected === "approval") {
@@ -87,7 +87,7 @@ function inspector() {
         add("Execution result", action.receiptId || action.reason);
     }
     if (selected === "verify" && run.receipt) {
-        add("Verified local ticket", run.receipt.id);
+        add("Verified ticket", run.receipt.id);
         add("Payload", run.receipt.intent.title);
     }
     if (selected === "record" && run.outcome)
@@ -99,10 +99,10 @@ async function render() {
     el("run-view").hidden = false;
     el("run-title").textContent = `${run.request.account} · support follow-up`;
     el("run-subtitle").textContent =
-        `${run.request.id} / ${new Date(run.createdAt).toLocaleString()} / saved in this browser`;
+        `${run.request.id} / ${new Date(run.createdAt).toLocaleString()}`;
     el("run-status").textContent = finalStatus(run);
     el("notice").textContent =
-        `Saved · ${finalStatus(run)}. Select a step to inspect its actual inputs and outputs.`;
+        `Saved · ${finalStatus(run)}. Select a step to see its details.`;
     el("map").replaceChildren();
     for (const step of steps) {
         const state = run.nodes[step], li = node("li"), button = node("button");
@@ -143,15 +143,13 @@ async function render() {
     else if (approval === "done" && execution === "waiting") {
         el("execute").hidden = false;
         title = "Create the approved follow-up";
-        help =
-            "This calls the local ticket provider. It does not change account permissions or send a message.";
+        help = "Create the ticket from the proposal you approved.";
     }
     else if (execution === "running") {
         el("resume").hidden = false;
         el("recover").hidden = false;
         title = "Execution was interrupted";
-        help =
-            "Resume safely through the existing action fence, or discover an outcome if provider access already occurred.";
+        help = "Resume the interrupted step or look up its existing result.";
     }
     else if (execution === "uncertain" || execution === "held") {
         el("recover").hidden = false;
@@ -160,13 +158,12 @@ async function render() {
                 ? "Execution needs investigation"
                 : "The response is missing";
         help =
-            "Dependent steps are paused. Discover the existing result without making another create call. A mismatched receipt remains held.";
+            "The workflow is paused. Look up the existing result before continuing.";
     }
     else if (run.nodes.verify.status === "waiting") {
         el("verify").hidden = false;
         title = "Verify the actual receipt";
-        help =
-            "Read the provider record and compare its workspace, operation, hash and ticket fields with the approval.";
+        help = "Check that the created ticket matches what you approved.";
     }
     else if (run.nodes.record.status === "waiting") {
         el("record").hidden = false;
@@ -198,7 +195,7 @@ async function history() {
     const rows = await workflow.list();
     el("history").replaceChildren();
     if (!rows.length)
-        el("history").append(node("p", "No runs yet. Start a fictional request above.", "muted"));
+        el("history").append(node("p", "No runs yet. Start a request above.", "muted"));
     for (const row of rows) {
         const button = node("button", `${row.request.account} · ${finalStatus(row)}`);
         button.type = "button";
@@ -225,7 +222,7 @@ async function act(fn) {
     try {
         await fn();
         el("notice").textContent = run
-            ? `Saved · ${finalStatus(run)}. Select a step to inspect its actual inputs and outputs.`
+            ? `Saved · ${finalStatus(run)}. Select a step to see its details.`
             : "Ready.";
         await render();
     }

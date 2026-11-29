@@ -28,8 +28,7 @@
           happened when a response goes missing.
         </p>
         <p class="disclosure">
-          <span class="dot"></span> Interactive local workflow · fictional
-          business data · simulated ticket provider
+          <span class="dot"></span> Demo · fictional data · simulated tickets
         </p>
       </section>
       <section class="setup card">
@@ -62,9 +61,7 @@
           </button>
         </form>
       </section>
-      <p id="notice" role="status">
-        Start a workflow to see its actual execution states.
-      </p>
+      <p id="notice" role="status">Start a workflow to follow each step.</p>
       <section id="run-view" hidden>
         <div class="run-heading">
           <div>
@@ -137,14 +134,10 @@
           <p class="eyebrow">VERIFIED WORKFLOW OUTPUT</p>
           <h2 id="outcome-title"></h2>
           <p id="outcome-description"></p>
-          <p class="muted">
-            Saved locally in this browser. This is a synthetic ticket, not a
-            message or task sent to an external service.
-          </p>
         </section>
         <section class="timeline card">
           <div class="section-label">
-            <span>EVENT TIMELINE</span><span>ACTUAL LOCAL RUN RECORDS</span>
+            <span>EVENT TIMELINE</span><span>RUN HISTORY</span>
           </div>
           <ol id="timeline"></ol>
         </section>
@@ -152,32 +145,19 @@
       <section class="history">
         <div>
           <p class="eyebrow">RECENT RUNS</p>
-          <h2>Your browser’s run history</h2>
+          <h2>Run history</h2>
           <p class="muted">
-            Local records only. Open another tab to inspect the same saved run.
-            Use the technical lab to clear local demo data.
+            Runs saved in this browser. Open a run to pick up where you left
+            off.
           </p>
         </div>
         <div id="history"></div>
-      </section>
-      <section class="scope">
-        <p>
-          <b>What really runs:</b> fixture lookup, rule-based ticket
-          preparation, approval binding, local provider creation, receipt
-          verification, and saved outcome. The map reads persisted step states.
-        </p>
-        <p>
-          <b>Engineering scope:</b> a bounded sequential workflow with Web Locks
-          and IndexedDB. The separate local server companion demonstrates SQLite
-          and HTTP recovery for the ticket action. Identity and providers are
-          simulated.
-        </p>
       </section>
     </main>
     <footer>
       <span>Built by JD Levine · with Codex assistance</span
       ><a href="https://github.com/jcmd7/workflow-approval-lab#readme"
-        >Architecture, tests & limitations →</a
+        >Architecture & tests →</a
       >
     </footer>
   </body>
