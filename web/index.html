@@ -24,8 +24,8 @@
         <p class="eyebrow">A WORKFLOW ORCHESTRATION SHOWCASE BY JD LEVINE</p>
         <h1>From request<br />to resolved next step.</h1>
         <p class="lede">
-          Coordinate the work. Keep a person in the loop.<br />Know what
-          happened when a response goes missing.
+          Approve a ticket. Recover a lost response.<br />Finish the follow-up
+          without creating duplicates.
         </p>
         <p class="disclosure">
           <span class="dot"></span> Demo · fictional data · simulated tickets
@@ -47,13 +47,13 @@
               <option value="REQ-1043">Maple Works · invoice review</option>
             </select></label
           ><label
-            >Provider scenario<select id="scenario">
-              <option value="none">Normal response</option>
-              <option value="timeout-after-create">
-                Response lost after ticket creation
+            >Try a scenario<select id="scenario">
+              <option value="none">Ticket created normally</option>
+              <option value="timeout-after-create" selected>
+                Connection lost after ticket creation
               </option>
               <option value="receipt-mismatch">
-                Receipt does not match the approval
+                Ticket details don’t match the approval
               </option>
             </select></label
           ><button class="primary" id="start" type="submit">
@@ -71,43 +71,12 @@
           </div>
           <div class="run-badge" id="run-status">Waiting for review</div>
         </div>
-        <div class="workspace">
-          <div class="map-area card">
-            <div class="section-label">
-              <span>LIVE EXECUTION MAP</span
-              ><span>SELECT A STEP TO INSPECT</span>
-            </div>
-            <ol id="map" aria-label="Workflow steps"></ol>
-            <div id="stop-branch" hidden>
-              ↳ Rejected · stopped with a recorded reason
-            </div>
-            <div class="local-stats">
-              <span>Provider create calls <b id="calls">0</b></span
-              ><span>Steps completed <b id="completed">0 / 7</b></span>
-            </div>
-          </div>
-          <aside class="inspector card">
-            <div class="section-label">
-              <span>STEP INSPECTOR</span><span id="step-number"></span>
-            </div>
-            <h3 id="step-title"></h3>
-            <span id="step-status" class="status"></span>
-            <p id="step-reason"></p>
-            <div id="step-content"></div>
-            <details>
-              <summary>Inspect structured input / output</summary>
-              <h4>Input</h4>
-              <pre id="step-input"></pre>
-              <h4>Output</h4>
-              <pre id="step-output"></pre>
-            </details>
-          </aside>
-        </div>
         <section class="decision card" id="decision">
           <div>
             <p class="eyebrow">03 / MOVE IT FORWARD</p>
-            <h2 id="action-title">Review the proposed ticket</h2>
+            <h2 id="action-title" tabindex="-1">Review the proposed ticket</h2>
             <p id="action-help" class="muted"></p>
+            <p id="action-proposal" class="proposal-preview"></p>
           </div>
           <div id="actions">
             <button class="primary" id="approve">Approve proposal</button>
@@ -128,8 +97,48 @@
             ><button class="primary" id="verify" hidden>
               Verify provider receipt</button
             ><button class="primary" id="record" hidden>Record outcome</button>
+            <div id="escalation" hidden>
+              <label for="escalation-reason">Manual-review reason</label
+              ><input
+                id="escalation-reason"
+                maxlength="300"
+                placeholder="Explain what needs investigation"
+              /><button id="escalate">Escalate &amp; close run</button>
+            </div>
           </div>
         </section>
+        <div class="workspace">
+          <div class="map-area card">
+            <div class="section-label">
+              <span>LIVE EXECUTION MAP</span
+              ><span>SELECT A STEP TO INSPECT</span>
+            </div>
+            <ol id="map" aria-label="Workflow steps"></ol>
+            <div id="stop-branch" hidden>
+              ↳ Rejected · stopped with a recorded reason
+            </div>
+            <div class="local-stats">
+              <span>Ticket create calls <b id="calls">0</b></span
+              ><span>Steps completed <b id="completed">0 / 7</b></span>
+            </div>
+          </div>
+          <aside class="inspector card">
+            <div class="section-label">
+              <span>STEP INSPECTOR</span><span id="step-number"></span>
+            </div>
+            <h3 id="step-title"></h3>
+            <span id="step-status" class="status"></span>
+            <p id="step-reason"></p>
+            <div id="step-content"></div>
+            <details>
+              <summary>Inspect structured input / output</summary>
+              <h4>Input</h4>
+              <pre id="step-input"></pre>
+              <h4>Output</h4>
+              <pre id="step-output"></pre>
+            </details>
+          </aside>
+        </div>
         <section id="outcome" class="outcome card" hidden>
           <p class="eyebrow">VERIFIED WORKFLOW OUTPUT</p>
           <h2 id="outcome-title"></h2>
@@ -155,7 +164,7 @@
       </section>
     </main>
     <footer>
-      <span>Built by JD Levine · with Codex assistance</span
+      <span>Built by JD Levine</span
       ><a href="https://github.com/jcmd7/workflow-approval-lab#readme"
         >Architecture & tests →</a
       >

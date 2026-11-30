@@ -145,6 +145,8 @@ export class SupportWorkflow {
     async approve(id) {
         return this.locked(id, async () => {
             const run = await this.get(id);
+            if (run.closure)
+                throw new Error("This run is closed for manual review.");
             if (run.nodes.approval.status === "done")
                 return run;
             if (run.nodes.approval.status !== "waiting" || !run.proposalId)
@@ -167,6 +169,8 @@ export class SupportWorkflow {
     async reject(id, reason) {
         return this.locked(id, async () => {
             const run = await this.get(id);
+            if (run.closure)
+                throw new Error("This run is closed for manual review.");
             if (run.nodes.approval.status !== "waiting")
                 throw new Error("A decision has already been recorded.");
             if (!reason.trim() || reason.length > 300)
@@ -200,6 +204,8 @@ export class SupportWorkflow {
     async execute(id) {
         return this.locked(id, async () => {
             const run = await this.get(id);
+            if (run.closure)
+                throw new Error("This run is closed for manual review.");
             if (run.nodes.execute.status === "done")
                 return run;
             if (run.nodes.approval.status !== "done" || !run.approvalId)
@@ -228,6 +234,8 @@ export class SupportWorkflow {
     async recover(id) {
         return this.locked(id, async () => {
             const run = await this.get(id);
+            if (run.closure)
+                throw new Error("This run is closed for manual review.");
             if (run.nodes.execute.status === "done")
                 return run;
             if (!run.approvalId ||
@@ -241,6 +249,8 @@ export class SupportWorkflow {
     async verify(id) {
         return this.locked(id, async () => {
             const run = await this.get(id);
+            if (run.closure)
+                throw new Error("This run is closed for manual review.");
             if (run.nodes.verify.status === "done")
                 return run;
             if (run.nodes.execute.status !== "done" || !run.approvalId)
@@ -271,6 +281,8 @@ export class SupportWorkflow {
     async record(id) {
         return this.locked(id, async () => {
             const run = await this.get(id);
+            if (run.closure)
+                throw new Error("This run is closed for manual review.");
             if (run.nodes.record.status === "done")
                 return run;
             if (run.nodes.verify.status !== "done" || !run.receipt)
@@ -282,6 +294,25 @@ export class SupportWorkflow {
                 priority: run.receipt.intent.priority,
             };
             mark(run, "record", "done", "Recorded the verified follow-up ticket in this browser.", run.receipt, run.outcome);
+            await this.save(run);
+            return run;
+        });
+    }
+    async escalate(id, reason) {
+        return this.locked(id, async () => {
+            const run = await this.get(id);
+            if (run.closure)
+                return run;
+            if (!["held", "uncertain"].includes(run.nodes.execute.status) &&
+                run.nodes.verify.status !== "held")
+                throw new Error("Only a held or uncertain result can be escalated.");
+            if (!reason.trim() || reason.length > 300)
+                throw new Error("Give a manual-review reason of 1–300 characters.");
+            run.closure = { at: at(), reason: reason.trim(), kind: "manual-review" };
+            mark(run, "record", "escalated", "Closed for manual review: " + reason.trim(), {
+                execution: run.nodes.execute.output,
+                verification: run.nodes.verify.output,
+            }, run.closure);
             await this.save(run);
             return run;
         });

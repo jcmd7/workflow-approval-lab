@@ -461,3 +461,27 @@ button:disabled {
     white-space: nowrap;
   }
 }
+
+.workspace {
+  margin-top: 22px;
+}
+.decision {
+  margin-top: 0;
+  scroll-margin-top: 18px;
+}
+.proposal-preview {
+  font-size: 0.8rem;
+  line-height: 1.5;
+  font-weight: 600;
+}
+#escalation {
+  margin-top: 16px;
+}
+#escalation button {
+  margin-top: 10px;
+  width: 100%;
+}
+.status[data-state="escalated"] {
+  background: #ece5f4;
+  color: #654383;
+}

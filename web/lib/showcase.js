@@ -37,20 +37,23 @@ const buttons = [
     "resume",
     "verify",
     "record",
+    "escalate",
 ];
 const status = (value) => value === "done" ? "Completed" : value === "pending" ? "Not started" : value;
 function finalStatus(value) {
-    return value.outcome
-        ? "Completed"
-        : value.nodes.approval.status === "rejected"
-            ? "Rejected"
-            : value.nodes.execute.status === "uncertain"
-                ? "Needs recovery"
-                : Object.values(value.nodes).some((n) => n.status === "held")
-                    ? "Held for review"
-                    : value.nodes.approval.status === "waiting"
-                        ? "Waiting for review"
-                        : "In progress";
+    return value.closure
+        ? "Escalated"
+        : value.outcome
+            ? "Completed"
+            : value.nodes.approval.status === "rejected"
+                ? "Rejected"
+                : value.nodes.execute.status === "uncertain"
+                    ? "Needs recovery"
+                    : Object.values(value.nodes).some((n) => n.status === "held")
+                        ? "Held for review"
+                        : value.nodes.approval.status === "waiting"
+                            ? "Waiting for review"
+                            : "In progress";
 }
 function inspector() {
     if (!run)
@@ -129,11 +132,17 @@ async function render() {
     inspector();
     for (const id of buttons)
         el(id).hidden = true;
+    el("escalation").hidden = true;
+    el("action-proposal").textContent = run.nodes.proposal.output.intent.title;
     const approval = run.nodes.approval.status, execution = run.nodes.execute.status;
     document.querySelector(".reject").hidden =
         approval !== "waiting";
     let title = "Workflow stopped", help = "The recorded reason is visible in the step inspector. Start another request to try a different decision.";
-    if (approval === "waiting") {
+    if (run.closure) {
+        title = "Closed for manual review";
+        help = run.closure.reason;
+    }
+    else if (approval === "waiting") {
         el("approve").hidden = false;
         el("reject").hidden = false;
         title = "Review the proposed ticket";
@@ -151,14 +160,20 @@ async function render() {
         title = "Execution was interrupted";
         help = "Resume the interrupted step or look up its existing result.";
     }
-    else if (execution === "uncertain" || execution === "held") {
-        el("recover").hidden = false;
+    else if (execution === "uncertain" ||
+        execution === "held" ||
+        run.nodes.verify.status === "held") {
+        el("recover").hidden = execution === "done";
+        el("escalation").hidden = false;
+        el("escalate").hidden = false;
         title =
-            execution === "held"
-                ? "Execution needs investigation"
+            execution === "held" || run.nodes.verify.status === "held"
+                ? "Ticket details need review"
                 : "The response is missing";
         help =
-            "The workflow is paused. Look up the existing result before continuing.";
+            execution === "held" || run.nodes.verify.status === "held"
+                ? "The ticket differs from what was approved. Record a reason to close this run for manual review."
+                : "Find the existing ticket to continue, or close this run for manual review.";
     }
     else if (run.nodes.verify.status === "waiting") {
         el("verify").hidden = false;
@@ -177,7 +192,11 @@ async function render() {
     }
     el("action-title").textContent = title;
     el("action-help").textContent = help;
-    el("outcome").hidden = !run.outcome;
+    el("outcome").hidden = !run.outcome && !run.closure;
+    if (run.closure) {
+        el("outcome-title").textContent = "Saved for manual review";
+        el("outcome-description").textContent = run.closure.reason;
+    }
     if (run.outcome) {
         el("outcome-title").textContent = run.outcome.title;
         el("outcome-description").textContent =
@@ -248,6 +267,11 @@ el("start-form").addEventListener("submit", (event) => {
         const url = new URL(location.href);
         url.searchParams.set("run", run.id);
         window.history.replaceState(null, "", url);
+    }).then(() => {
+        if (run) {
+            el("action-title").focus({ preventScroll: true });
+            el("decision").scrollIntoView({ block: "start", behavior: "instant" });
+        }
     });
 });
 for (const id of buttons)
@@ -274,6 +298,10 @@ for (const id of buttons)
             else if (id === "verify") {
                 run = await workflow.verify(run.id);
                 selected = "verify";
+            }
+            else if (id === "escalate") {
+                run = await workflow.escalate(run.id, el("escalation-reason").value);
+                selected = "record";
             }
             else if (id === "record") {
                 run = await workflow.record(run.id);

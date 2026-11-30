@@ -9,11 +9,11 @@ Follow a support request through policy lookup, proposed ticket preparation, hum
 
 ## Try it in a minute
 
-1. Start **Cedar Studio · teammate access**. Inspect the request, policy and proposed ticket.
+1. Choose **Ticket created normally**, then start **Cedar Studio · teammate access**. Inspect the request, policy and proposed ticket.
 2. Approve, create the ticket, verify its receipt and record the outcome. All seven steps complete.
-3. Start another run with **Response lost after ticket creation**. Execution becomes uncertain and dependent steps pause.
+3. Start another run with **Connection lost after ticket creation**. Execution becomes uncertain and dependent steps pause.
 4. Refresh, then **Discover existing outcome**. The workflow continues with one provider create.
-5. Try rejecting a proposal or selecting the billing request to see different routing and priority.
+5. Try a mismatched-ticket scenario and **Escalate & close run** with a review reason, or select the billing request to see different routing and priority.
 
 The demo uses two fictional requests and a simulated ticket provider. Workflow transitions and records run in your browser with IndexedDB.
 

@@ -39,3 +39,5 @@ On 2026-11-29, the strict TypeScript build, 7 Node domain checks and all 22 Chro
 ## Bounded support workflow acceptance
 
 The root workflow adds 18 browser cases (nine scenarios on desktop/mobile), bringing browser acceptance to 40 cases alongside eight Node and eight server cases. The additional Node case checks actual policy selection and proposal routing/priority. See [ORCHESTRATION.md](ORCHESTRATION.md) for execution, persistence, concurrency and migration coverage. Counters and outcomes in the demo read actual local records; no benchmark or business impact is inferred.
+
+The review-fix round adds four desktop/mobile cases for terminal manual-review closure and visible first-visit actions. Current browser total is 44. The two-tab completion check explicitly waits for durable completion before the second tab reload.
