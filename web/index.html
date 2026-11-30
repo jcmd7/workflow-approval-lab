@@ -101,9 +101,13 @@
               <label for="escalation-reason">Manual-review reason</label
               ><input
                 id="escalation-reason"
+                aria-describedby="escalation-feedback"
+                required
                 maxlength="300"
                 placeholder="Explain what needs investigation"
-              /><button id="escalate">Escalate &amp; close run</button>
+              />
+              <p id="escalation-feedback" role="alert"></p>
+              <button id="escalate">Escalate &amp; close run</button>
             </div>
           </div>
         </section>

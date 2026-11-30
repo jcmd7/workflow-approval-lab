@@ -485,3 +485,12 @@ button:disabled {
   background: #ece5f4;
   color: #654383;
 }
+
+#escalation-feedback {
+  color: #9a303e;
+  font-size: 0.8rem;
+  margin: 8px 0 0;
+}
+#escalation-feedback:empty {
+  display: none;
+}
