@@ -38,3 +38,9 @@ A changed proposal is rejected before approval; kernel checks also reject a chan
 Node tests check actual request-to-policy-to-proposal transformations. Browser acceptance covers completed I/O, dependency gates, rejection with zero provider calls, refresh persistence, lost-response discovery with one create, mismatched receipts, two-tab execution, stale proposals, interrupted UI continuation, and version-1 database migration on desktop and mobile. The original action-level and real SQLite/HTTP process tests remain.
 
 The server companion still demonstrates a **single ticket action's** cross-process approval/recovery contracts. It does not run this browser's multi-step workflow. Neither implementation has production authentication, tenant authorization, real provider acceptance or a general exactly-once guarantee. Local storage can be cleared or evicted, and Web Locks support is required. The local fixture limits remain 30 proposals and 60 actions; use the technical lab reset to clear both demo databases.
+
+## Review outcome and first visit
+
+The first visit selects the lost-response scenario. Plain-language scenario labels and a review panel immediately above the map keep the next action visible; starting a run focuses its review heading. A held or uncertain execution can be closed for manual review with a required reason. This persists a closure record and an escalated record step; it does not create a verified ticket outcome or send an external notification. The existing action fence remains unchanged. Closed runs reject execute/recover/verify/record calls, and repeated escalation returns the original saved reason without another event or provider call. Acceptance checks cover closure, reload, idempotency and the preserved single create.
+
+The two-tab acceptance test waits for the first tab’s Completed state before reloading the second tab, matching the asynchronous commit boundary.

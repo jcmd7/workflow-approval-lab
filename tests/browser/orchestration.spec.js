@@ -146,6 +146,7 @@ test("two tabs share a workflow; concurrent execution creates one ticket", async
   await expect(page.locator("#calls")).toHaveText("1");
   await page.locator("#verify").click();
   await page.locator("#record").click();
+  await expect(page.locator("#run-status")).toHaveText("Completed");
   await other.reload();
   await expect(other.locator("#run-status")).toHaveText("Completed");
   await expect(other.locator("#calls")).toHaveText("1");
@@ -306,4 +307,70 @@ test("database migration preserves prior proposals while adding workflow run sto
     version: 2,
     runs: 1,
   });
+});
+
+test("mismatch can close for manual review without retries, and closure is durable and terminal", async ({
+  page,
+}) => {
+  await begin(page, "receipt-mismatch");
+  await approve(page);
+  await page.locator("#execute").click();
+  await expect(page.locator("#run-status")).toHaveText("Held for review");
+  await page
+    .locator("#escalation-reason")
+    .fill("Compare the unexpected ticket with the approved request.");
+  await page.locator("#escalate").click();
+  await expect(page.locator("#run-status")).toHaveText("Escalated");
+  await expect(page.locator("#outcome")).toContainText(
+    "Saved for manual review",
+  );
+  await expect(page.locator("#calls")).toHaveText("1");
+  await page.reload();
+  await expect(page.locator("#run-status")).toHaveText("Escalated");
+  await expect(page.locator("#recover")).toBeHidden();
+  const result = await page.evaluate(async () => {
+    const { SupportWorkflow } = await import("/lib/orchestration.js");
+    const app = await SupportWorkflow.open(),
+      id = new URL(location.href).searchParams.get("run");
+    try {
+      const before = await app.get(id);
+      const denied = await Promise.all(
+        ["execute", "recover", "verify", "record"].map((method) =>
+          app[method](id).then(
+            () => false,
+            () => true,
+          ),
+        ),
+      );
+      const after = await app.escalate(
+        id,
+        "A second attempt must not replace the original reason.",
+      );
+      return {
+        denied,
+        reason: after.closure.reason,
+        events: after.events.length === before.events.length,
+        calls: await app.calls(after),
+      };
+    } finally {
+      app.close();
+    }
+  });
+  expect(result).toEqual({
+    denied: [true, true, true, true],
+    reason: "Compare the unexpected ticket with the approved request.",
+    events: true,
+    calls: 1,
+  });
+});
+
+test("first visit highlights lost-response recovery and brings the review action into view", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(page.locator("#scenario")).toHaveValue("timeout-after-create");
+  await page.locator("#start").click();
+  await expect(page.locator("#approve")).toBeVisible();
+  await expect(page.locator("#approve")).toBeInViewport();
+  await expect(page.locator("#action-proposal")).toContainText("Cedar Studio");
 });
