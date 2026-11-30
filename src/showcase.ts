@@ -109,6 +109,8 @@ function inspector() {
 }
 async function render() {
   if (!run) return;
+  el("escalation-feedback").textContent = "";
+  el("escalation-reason").removeAttribute("aria-invalid");
   el("run-view").hidden = false;
   el("run-title").textContent = `${run.request.account} · support follow-up`;
   el("run-subtitle").textContent =
@@ -309,8 +311,24 @@ el("start-form").addEventListener("submit", (event) => {
     }
   });
 });
+el("escalation-reason").addEventListener("input", () => {
+  if (el<HTMLInputElement>("escalation-reason").value.trim()) {
+    el("escalation-reason").removeAttribute("aria-invalid");
+    el("escalation-feedback").textContent = "";
+  }
+});
 for (const id of buttons)
   el(id).addEventListener("click", () => {
+    if (
+      id === "escalate" &&
+      !el<HTMLInputElement>("escalation-reason").value.trim()
+    ) {
+      el("escalation-feedback").textContent =
+        "Add a reason before closing this run.";
+      el("escalation-reason").setAttribute("aria-invalid", "true");
+      el("escalation-reason").focus();
+      return;
+    }
     void act(async () => {
       if (!run) return;
       if (id === "approve") {
